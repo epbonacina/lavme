@@ -1,23 +1,14 @@
-import { ClientRepository, PersistedClient } from "@/database/models/client.ts";
-import { ClientCard } from "@/components/ClientCard.tsx";
 import { db } from "@/database/index.ts";
+import { clientsTable } from "@/database/schema.ts";
+import { ClientsList } from "@/components/ClientsList.tsx";
 import { define } from "../utils.ts";
 
-export default define.page(function Home(ctx) {
-  const repo = new ClientRepository(db);
-  const result = repo.select();
-  const clients = result.success ? result.value : [];
+export default define.page(async function Home(ctx) {
+  const clients = await db.select().from(clientsTable);
   return (
     <div>
       <a href="/clientForm">+Client</a>
-      <h1>All Registered Clients</h1>
-      <ol>
-        {clients.map((client: PersistedClient) => (
-          <li>
-            <ClientCard client={client} />
-          </li>
-        ))}
-      </ol>
+      <ClientsList clients={clients} caption="Lista de clientes" />
     </div>
   );
 });
