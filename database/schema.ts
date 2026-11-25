@@ -1,4 +1,18 @@
-import { int, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { customType, int, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
+const plainDate = customType<{ data: Temporal.PlainDate; driverData: string }>({
+  dataType() {
+    return "text";
+  },
+
+  toDriver(value: Temporal.PlainDate): string {
+    return value.toString();
+  },
+
+  fromDriver(value: string): Temporal.PlainDate {
+    return Temporal.PlainDate.from(value);
+  },
+});
 
 export const usersTable = sqliteTable("usuarios", {
   id: int().primaryKey({ autoIncrement: true }),
@@ -20,18 +34,18 @@ export const auditLogsTable = sqliteTable("logsDeAuditoria", {
 });
 
 export enum BillingRegime {
-  ForEachServiceProvided = "A cada prestação de serviço",
-  Monthly = "Mensal",
+  ACadaPrestacaoDeServico = "A cada prestação de serviço",
+  Mensal = "Mensal",
 }
 
 export const clientsTable = sqliteTable("clientes", {
   id: int().primaryKey({ autoIncrement: true }),
   nome: text().notNull(),
   cpfOuCnpj: text().unique(),
-  dataDeNascimento: int({ mode: "timestamp" }),
+  dataDeNascimento: plainDate(),
   regimeDeCobrancas: text({
     enum: Object.values(BillingRegime) as [BillingRegime, ...BillingRegime[]],
-  }).notNull().default(BillingRegime.ForEachServiceProvided),
+  }).notNull().default(BillingRegime.ACadaPrestacaoDeServico),
 });
 
 export enum ContactType {

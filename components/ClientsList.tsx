@@ -8,11 +8,11 @@ export interface ClientsListProps {
 class FieldFormatter {
   static format(field: number | string | Date | null | undefined): string {
     if (!field) {
-      return "Não informado";
+      return "";
     }
 
-    if (field instanceof Date) {
-      return new FieldFormatter().formatDate(field);
+    if (field instanceof Temporal.PlainDate) {
+      return new FieldFormatter().formatPlainDate(field);
     }
 
     if (typeof field === "number") {
@@ -31,14 +31,13 @@ class FieldFormatter {
     return String(field);
   }
 
-  formatDate(date: Date): string {
-    return date
-      ? date.toLocaleDateString("pt-BR", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
-      : "Não informado";
+  formatPlainDate(date: Temporal.PlainDate): string {
+    return date.toLocaleString("pt-BR", {
+      timeZone: "UTC",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
   }
 
   formatCpf(cpf: string): string {
@@ -53,8 +52,6 @@ class FieldFormatter {
     }-${cnpj.slice(12, 14)}`;
   }
 }
-
-function rows(clients: C
 
 export function ClientsList(props: ClientsListProps) {
   const { clients } = props;
@@ -93,11 +90,6 @@ export function ClientsList(props: ClientsListProps) {
           })}
         </tbody>
       </table>
-      <style>
-        table{
-            background-color: black;
-        }
-      </style>
     </>
   );
 }
