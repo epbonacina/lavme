@@ -47,6 +47,8 @@ export const clientsTable = sqliteTable("clientes", {
     enum: Object.values(BillingRegime) as [BillingRegime, ...BillingRegime[]],
   }).notNull().default(BillingRegime.ACadaPrestacaoDeServico),
 });
+export type ClientSelectionModel = typeof clientsTable.$inferSelect;
+export type ClientInsertionModel = typeof clientsTable.$inferInsert;
 
 export enum ContactType {
   Telefone = "Telefone",
@@ -77,3 +79,6 @@ export const addressesTable = sqliteTable("enderecos", {
   aceitaEntregas: int({ mode: "boolean" }).notNull().default(true),
   aceitaColetas: int({ mode: "boolean" }).notNull().default(true),
 });
+
+export type AddressSelectionModel = typeof addressesTable.$inferSelect;
+export type AddressInsertionModel = typeof addressesTable.$inferInsert;
