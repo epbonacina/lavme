@@ -32,7 +32,7 @@ export class AddressForm extends Form<AddressInsertionModel> {
           type="number"
           name="idDoCliente"
           value={values ? values.id : undefined}
-          disabled
+          readonly
         />
       </>
     );
@@ -193,7 +193,7 @@ export class AddressForm extends Form<AddressInsertionModel> {
   }
 
   private validateClientId(form: FormData): number {
-    const rawClientId = this.readTrimmedString(form, "idDoCliente");
+    const rawClientId = this.readField(form, "idDoCliente");
 
     if (!rawClientId) {
       throw new ValidationError(
@@ -225,7 +225,7 @@ export class AddressForm extends Form<AddressInsertionModel> {
   }
 
   private validateCep(form: FormData): string {
-    const candidateCep = this.readTrimmedString(form, "cep");
+    const candidateCep = this.readField(form, "cep");
 
     if ((candidateCep.length != 8) || isNaN(Number(candidateCep))) {
       throw new ValidationError(`
@@ -240,14 +240,14 @@ export class AddressForm extends Form<AddressInsertionModel> {
   private validateOtherFields(
     form: FormData,
   ): Omit<AddressInsertionModel, "idDoCliente" | "cep"> {
-    const logradouro = this.readTrimmedString(form, "logradouro");
-    const numero = this.readTrimmedString(form, "numero");
-    const bairro = this.readTrimmedString(form, "bairro");
-    const cidade = this.readTrimmedString(form, "cidade");
-    const estado = this.readTrimmedString(form, "estado").toUpperCase();
-    const complementoRaw = this.readTrimmedString(form, "complemento");
-    const aceitaEntrega = this.readTrimmedString(form, "aceitaEntrega");
-    const aceitaColeta = this.readTrimmedString(form, "aceitaColeta");
+    const logradouro = this.readField(form, "logradouro");
+    const numero = this.readField(form, "numero");
+    const bairro = this.readField(form, "bairro");
+    const cidade = this.readField(form, "cidade");
+    const estado = this.readField(form, "estado").toUpperCase();
+    const complementoRaw = this.readField(form, "complemento");
+    const aceitaEntrega = this.readField(form, "aceitaEntrega");
+    const aceitaColeta = this.readField(form, "aceitaColeta");
 
     if (!logradouro || !numero || !bairro || !cidade || !estado) {
       throw new ValidationError(

@@ -40,7 +40,7 @@ export class ClientForm extends Form<ClientInsertionModel> {
           type="number"
           name="id"
           value={id}
-          disabled
+          readonly
         />
       </>
     );
@@ -125,6 +125,7 @@ export class ClientForm extends Form<ClientInsertionModel> {
     form: FormData,
   ): ClientInsertionModel {
     const client = {
+      id: this.validateClientId(form),
       nome: this.validateClientName(form),
       cpfOuCnpj: this.validateCpfOrCnpj(form),
       dataDeNascimento: this.validateBirthDate(form),
@@ -134,8 +135,24 @@ export class ClientForm extends Form<ClientInsertionModel> {
     return client;
   }
 
+  private validateClientId(form: FormData): number | undefined {
+    const rawId = this.readField(form, "id");
+
+    if (!rawId) {
+      return undefined;
+    }
+
+    const id = Number(rawId);
+
+    if (isNaN(id)) {
+      throw new ValidationError(`O ID '${rawId}' é inválido.`);
+    }
+
+    return id;
+  }
+
   private validateClientName(form: FormData): string {
-    const nome = this.readTrimmedString(form, "nome");
+    const nome = this.readField(form, "nome");
     if (!nome) {
       throw new ValidationError("Nome é obrigatório.");
     }
@@ -143,29 +160,21 @@ export class ClientForm extends Form<ClientInsertionModel> {
   }
 
   private validateCpfOrCnpj(form: FormData): string | null {
-    const cpfOuCnpjRaw = this.readTrimmedString(form, "cpfOuCnpj");
-    const cpfOuCnpj = cpfOuCnpjRaw ? cpfOuCnpjRaw : null;
+    const cpfOuCnpj = this.readFieldDigits(form, "cpfOuCnpj");
 
-    if (cpfOuCnpj) {
-      const existing = db
-        .select()
-        .from(clientsTable)
-        .where(eq(clientsTable.cpfOuCnpj, cpfOuCnpj))
-        .limit(1)
-        .get();
+    if (!cpfOuCnpj) {
+      return null;
+    }
 
-      if (existing) {
-        throw new ValidationError(
-          "O CPF ou CNPJ fornecido já está cadastrado no sistema.",
-        );
-      }
+    if (cpfOuCnpj.length != 11 && cpfOuCnpj.length != 14) {
+      throw new ValidationError("O CPF ou CNPJ fornecido é inválido.");
     }
 
     return cpfOuCnpj;
   }
 
   private validateBirthDate(form: FormData): Temporal.PlainDate | null {
-    const dataNascimentoRaw = this.readTrimmedString(form, "dataDeNascimento");
+    const dataNascimentoRaw = this.readField(form, "dataDeNascimento");
 
     if (dataNascimentoRaw) {
       try {
@@ -178,7 +187,7 @@ export class ClientForm extends Form<ClientInsertionModel> {
   }
 
   private validateBillingRegime(form: FormData): BillingRegime | undefined {
-    const regimeRaw = this.readTrimmedString(form, "regimeDeCobrancas");
+    const regimeRaw = this.readField(form, "regimeDeCobrancas");
 
     if (regimeRaw) {
       const allowedRegimes = Object.values(BillingRegime) as string[];

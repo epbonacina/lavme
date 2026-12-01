@@ -10,8 +10,12 @@ export class ValidationError extends Error {
 export abstract class Form<T> {
   public abstract render(values: T | null): JSX.Element;
   public abstract validate(form: FormData): T;
-  protected readTrimmedString(form: FormData, key: string): string {
+  protected readField(form: FormData, key: string): string {
     const value = form.get(key);
     return typeof value === "string" ? value.trim() : "";
+  }
+  protected readFieldDigits(form: FormData, key: string): string {
+    const data = this.readField(form, key);
+    return data.replace(/\D/g, "");
   }
 }
