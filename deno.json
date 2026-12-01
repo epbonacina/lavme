@@ -30,6 +30,7 @@
     "@types/babel__core": "npm:@types/babel__core@^7.20.5"
   },
   "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
     "lib": [
       "dom",
       "dom.asynciterable",
